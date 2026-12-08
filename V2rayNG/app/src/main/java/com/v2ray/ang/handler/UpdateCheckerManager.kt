@@ -14,7 +14,9 @@ import kotlinx.coroutines.withContext
 
 object UpdateCheckerManager {
     suspend fun checkForUpdate(includePreRelease: Boolean = false): CheckUpdateResult = withContext(Dispatchers.IO) {
-        // Бриз: одна последняя версия на нашем сайте (тот же формат, что у релиза GitHub); бета-версий нет
+        // Бриз: одна последняя версия на нашем сайте (тот же формат, что у релиза GitHub); бета-версий нет.
+        // Версия из Google Play обновляется только через Google Play (правило магазина) — сайт не спрашиваем.
+        if (BuildConfig.PLAY_BUILD) return@withContext CheckUpdateResult(hasUpdate = false)
         val url = AppConfig.APP_UPDATE_URL
 
         val proxyUsername = SettingsManager.getSocksUsername()

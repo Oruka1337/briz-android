@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.AppConfig
+import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.GroupMapItem
 import com.v2ray.ang.util.Utils
@@ -396,7 +397,7 @@ private fun SubscriptionStrip(group: GroupMapItem, addLabel: String, onAdd: () -
                     )
                 }
             }
-            Text(
+            if (!BuildConfig.PLAY_BUILD) Text(  // Бриз: в Google Play без ссылки на продление мимо магазина
                 stringResource(R.string.briz_sub_renew),
                 color = BrizNeon,
                 fontSize = 14.sp,

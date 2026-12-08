@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.main
 
+import com.v2ray.ang.BuildConfig
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -51,15 +52,16 @@ enum class MainDestination(@DrawableRes val iconRes: Int, @StringRes val labelRe
 
 // Бриз: в меню только то, что нужно обычному человеку; группы, маршрутизация, файлы ресурсов, журнал и
 // резервные копии убраны (для опытных — «Все профили и настройки» на главном экране и «Настройки»)
-private val primaryDrawerItems = listOf(
+// в версии для Google Play нет «Личного кабинета» (там покупка) и проверки обновлений (обновляет магазин)
+private val primaryDrawerItems = listOfNotNull(
     MainDestination.PerAppProxy,
     MainDestination.Settings,
     MainDestination.Support,
-    MainDestination.Cabinet
+    MainDestination.Cabinet.takeUnless { BuildConfig.PLAY_BUILD }
 )
 
-private val drawerItems = primaryDrawerItems + listOf(
-    MainDestination.CheckUpdate,
+private val drawerItems = primaryDrawerItems + listOfNotNull(
+    MainDestination.CheckUpdate.takeUnless { BuildConfig.PLAY_BUILD },
     MainDestination.About
 )
 

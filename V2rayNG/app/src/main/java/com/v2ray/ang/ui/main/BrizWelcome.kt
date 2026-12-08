@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.AppConfig
+import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.util.Utils
 
@@ -107,13 +108,16 @@ fun BrizWelcome(contentPadding: PaddingValues, onAction: (MainAction) -> Unit, o
                 }
             }
         }
-        Spacer(Modifier.height(28.dp))
-        Text(stringResource(R.string.briz_welcome_no_sub), textAlign = TextAlign.Center, color = BrizDim, fontSize = 14.sp)
-        TextButton(onClick = { Utils.openUri(context, AppConfig.BRIZ_BOT) }) {
-            Text(stringResource(R.string.briz_welcome_bot), color = BrizNeon)
-        }
-        TextButton(onClick = { Utils.openUri(context, AppConfig.BRIZ_CABINET_URL) }) {
-            Text(stringResource(R.string.briz_welcome_site), color = BrizNeon)
+        // Бриз: в версии для Google Play нет ссылок на покупку мимо Google Play (правило магазина)
+        if (!BuildConfig.PLAY_BUILD) {
+            Spacer(Modifier.height(28.dp))
+            Text(stringResource(R.string.briz_welcome_no_sub), textAlign = TextAlign.Center, color = BrizDim, fontSize = 14.sp)
+            TextButton(onClick = { Utils.openUri(context, AppConfig.BRIZ_BOT) }) {
+                Text(stringResource(R.string.briz_welcome_bot), color = BrizNeon)
+            }
+            TextButton(onClick = { Utils.openUri(context, AppConfig.BRIZ_CABINET_URL) }) {
+                Text(stringResource(R.string.briz_welcome_site), color = BrizNeon)
+            }
         }
     }
 }

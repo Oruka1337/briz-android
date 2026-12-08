@@ -10,7 +10,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "app.briz.vpn"  // Бриз (выбрать окончательно до первого выпуска: потом менять нельзя); код остаётся в пакете com.v2ray.ang (под него собраны готовые библиотеки)
+        applicationId = "ru.brizvpn.app"  // Бриз (по домену brizvpn.ru; после выпуска в Google Play менять нельзя); код остаётся в пакете com.v2ray.ang (под него собраны готовые библиотеки)
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -36,6 +36,11 @@ android {
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Бриз: сборка для Google Play (-PbrizPlay=true, файл AAB): без самообновления с сайта и без ссылок
+        // на покупку мимо Google Play (правила магазина). APK для сайта собирается без этого флага.
+        val brizPlay = (project.findProperty("brizPlay") as? String) == "true"
+        buildConfigField("boolean", "PLAY_BUILD", brizPlay.toString())
     }
 
     buildTypes {

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import com.v2ray.ang.AngApplication
 import com.v2ray.ang.AppConfig
+import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.dto.CheckUpdateResult
@@ -116,6 +117,7 @@ class MainActivity : HelperBaseComponentActivity() {
     private var pendingUpdate by mutableStateOf<CheckUpdateResult?>(null)
 
     private fun checkUpdateOnStart() {
+        if (BuildConfig.PLAY_BUILD) return  // Бриз: в Google Play обновляет сам магазин
         val now = System.currentTimeMillis()
         val last = MmkvManager.decodeSettingsLong(AppConfig.PREF_BRIZ_LAST_UPDATE_CHECK, 0L)
         if (now - last < AppConfig.BRIZ_UPDATE_CHECK_INTERVAL_MS) return

@@ -130,11 +130,11 @@ object AppConfig {
     // Бриз: исходники нашей версии (GPL-3.0), оригинал — v2rayNG
     const val APP_URL = "$GITHUB_URL/Oruka1337/briz-android"
     const val UPSTREAM_URL = "$GITHUB_URL/2dust/v2rayNG"
-    // Бриз: адреса сервиса — только здесь. Домен и бот ещё не выбраны: «.invalid» никуда не ведёт.
-    // До первого выпуска вписать настоящие: BRIZ_SITE (сайт) и BRIZ_BOT (бот в Telegram).
-    const val BRIZ_SITE = "https://briz.invalid"
-    const val BRIZ_BOT = "https://briz.invalid/bot"
-    const val BRIZ_CABINET_URL = "$BRIZ_SITE/my/"
+    // Бриз: адреса сервиса — только здесь
+    const val BRIZ_SITE = "https://brizvpn.ru"
+    const val BRIZ_BOT = "https://t.me/BrizVPNrobot"
+    // личного кабинета на сайте пока нет — ведём на главную (там тарифы и кнопки в бота)
+    const val BRIZ_CABINET_URL = "$BRIZ_SITE/"
     const val BRIZ_TV_API = "$BRIZ_SITE/api/tv/"
     // проверка обновлений — на нашем сайте (в формате релиза GitHub), а не у авторов v2rayNG
     const val APP_UPDATE_URL = "$BRIZ_SITE/download/android/latest.json"
