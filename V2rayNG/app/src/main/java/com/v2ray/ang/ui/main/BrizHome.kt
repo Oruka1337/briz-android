@@ -201,9 +201,19 @@ fun BrizHome(
     }
 }
 
-/** Круг с флагом страны; без флага — облачко Бриза. */
+/** Значок сервера без страны: «Лучший» — молния, «Запасной» — спасательный круг, остальные — облачко Бриза. */
+private fun badgeFor(name: String?): Int {
+    val s = name.orEmpty().lowercase()
+    return when {
+        "лучш" in s || "best" in s || "auto" in s -> R.drawable.briz_best
+        "запас" in s || "резерв" in s || "backup" in s || "reserve" in s -> R.drawable.briz_backup
+        else -> R.drawable.briz_logo
+    }
+}
+
+/** Круг с флагом страны; без флага — значок по названию сервера (badgeFor). */
 @Composable
-private fun FlagBadge(flag: String?, size: Int = 40, selected: Boolean = false) {
+private fun FlagBadge(flag: String?, name: String? = null, size: Int = 40, selected: Boolean = false) {
     Box(
         modifier = Modifier
             .size(size.dp)
@@ -213,7 +223,7 @@ private fun FlagBadge(flag: String?, size: Int = 40, selected: Boolean = false) 
         contentAlignment = Alignment.Center
     ) {
         if (flag != null) Text(flag, fontSize = (size * 0.5f).sp)
-        else Image(painterResource(R.drawable.briz_logo), contentDescription = null,
+        else Image(painterResource(badgeFor(name)), contentDescription = null,
             modifier = Modifier.fillMaxWidth(0.72f))
     }
 }
@@ -232,7 +242,7 @@ private fun ServerCard(name: String?, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        FlagBadge(flag)
+        FlagBadge(flag, name)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = BrizText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
@@ -350,7 +360,7 @@ private fun QuickServers(
                     .clip(CircleShape)
                     .clickable { onPick(guid) }
                     .semantics { contentDescription = name }
-            ) { FlagBadge(splitFlag(name).first, size = 48, selected = selected) }
+            ) { FlagBadge(splitFlag(name).first, name, size = 48, selected = selected) }
         }
         val allDesc = stringResource(R.string.briz_all_servers)
         Box(
@@ -462,7 +472,7 @@ private fun ServerPicker(
                         .clickable { onPick(guid) }
                         .padding(horizontal = 20.dp, vertical = 12.dp)
                 ) {
-                    FlagBadge(flag, size = 36, selected = selected)
+                    FlagBadge(flag, name, size = 36, selected = selected)
                     Spacer(Modifier.width(14.dp))
                     Text(title, color = if (selected) BrizNeon else BrizText, fontSize = 17.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
