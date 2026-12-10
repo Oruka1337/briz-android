@@ -64,6 +64,7 @@ import com.v2ray.ang.ui.userasset.UserAssetActivity
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -142,6 +143,9 @@ class MainActivity : HelperBaseComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (resumedOnce) mainViewModel.onAction(MainAction.RefreshGroups) else resumedOnce = true
+        // вернулись из «Разрешить установку» — если разрешили, сразу открываем установку обновления
+        val ready = updateStage as? BrizUpdateStage.Ready
+        if (installAfterPermission && ready != null && BrizApkUpdater.canInstall(this)) installUpdate(ready.file)
     }
 
     @Composable
@@ -169,31 +173,48 @@ class MainActivity : HelperBaseComponentActivity() {
             },
             onNavigate = { route -> navigateTo(route) },
         )
-        pendingUpdate?.let { UpdateDialog(it) }
+        pendingUpdate?.let { result ->
+            BrizUpdateSheet(
+                result = result,
+                stage = updateStage,
+                onUpdate = { startUpdateDownload(result) },
+                onInstall = { (updateStage as? BrizUpdateStage.Ready)?.let { installUpdate(it.file) } },
+                onLater = { if (updateJob?.isActive != true) { pendingUpdate = null; updateStage = BrizUpdateStage.Offer } },
+                onCancel = { updateJob?.cancel() },
+            )
+        }
     }
 
-    @Composable
-    private fun UpdateDialog(result: CheckUpdateResult) {
-        AlertDialog(
-            onDismissRequest = { pendingUpdate = null },
-            title = { Text(stringResource(R.string.update_new_version_found, result.latestVersion ?: "")) },
-            text = {
-                Text(
-                    text = result.releaseNotes.orEmpty(),
-                    modifier = Modifier.verticalScroll(rememberScrollState())
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingUpdate = null
-                    result.downloadUrl?.let { Utils.openUri(this, it) }
-                }) { Text(stringResource(R.string.update_now)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingUpdate = null }) { Text(stringResource(R.string.briz_update_later)) }
-            },
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+    // Бриз: самообновление как в привычных VPN-приложениях — скачиваем APK сами и открываем установку
+    private var updateStage by mutableStateOf<BrizUpdateStage>(BrizUpdateStage.Offer)
+    private var updateJob: Job? = null
+    private var installAfterPermission = false
+
+    private fun startUpdateDownload(result: CheckUpdateResult) {
+        if (updateJob?.isActive == true) return
+        updateStage = BrizUpdateStage.Downloading(0)
+        updateJob = lifecycleScope.launch {
+            val file = BrizApkUpdater.download(this@MainActivity, result) { updateStage = BrizUpdateStage.Downloading(it) }
+            if (file == null) {
+                updateStage = BrizUpdateStage.Offer
+                toastError(R.string.briz_update_failed)
+                Utils.openUri(this@MainActivity, AppConfig.BRIZ_SITE + "/download/#android")
+            } else {
+                updateStage = BrizUpdateStage.Ready(file)
+                installUpdate(file)
+            }
+        }.also { job -> job.invokeOnCompletion { if (job.isCancelled) updateStage = BrizUpdateStage.Offer } }
+    }
+
+    private fun installUpdate(file: java.io.File) {
+        if (BrizApkUpdater.canInstall(this)) {
+            installAfterPermission = false
+            BrizApkUpdater.install(this, file)
+        } else {
+            installAfterPermission = true  // вернётся из настроек — ставим сразу (onResume)
+            toast(R.string.briz_update_allow, long = true)
+            BrizApkUpdater.openInstallPermission(this)
+        }
     }
 
     private fun shareToClipboard(guid: String): Boolean =

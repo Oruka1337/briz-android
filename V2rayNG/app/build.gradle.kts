@@ -13,8 +13,8 @@ android {
         applicationId = "ru.brizvpn.app"  // Бриз (по домену brizvpn.ru; после выпуска в Google Play менять нельзя); код остаётся в пакете com.v2ray.ang (под него собраны готовые библиотеки)
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"  // Бриз; основа — v2rayNG 2.3.15
+        versionCode = 2
+        versionName = "1.0.1"  // Бриз; основа — v2rayNG 2.3.15
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {
@@ -69,6 +69,12 @@ android {
     sourceSets {
         getByName("main") {
             jniLibs.srcDirs("libs")
+        }
+        // Бриз: APK для сайта обновляется сам (разрешение на установку + FileProvider), версия для Google Play — нет
+        if ((project.findProperty("brizPlay") as? String) != "true") {
+            getByName("playstore") {
+                manifest.srcFile("src/site/AndroidManifest.xml")
+            }
         }
     }
 

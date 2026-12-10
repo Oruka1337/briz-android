@@ -30,6 +30,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -138,6 +140,7 @@ fun BrizHome(
     val status: @Composable () -> Unit = {
         Status(state, isRunning, statusText, onTest = { onAction(MainAction.TestCurrentServer) })
     }
+    val button: @Composable () -> Unit = { PowerButton(state, toggle) }
     val quick: @Composable () -> Unit = {
         QuickServers(list, selectedGuid, onPick = { onAction(MainAction.SelectServer(it)) }, onAll = { showPicker = true })
     }
@@ -163,7 +166,7 @@ fun BrizHome(
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
-            ) { card(); status(); quick(); sub() }
+            ) { card(); status(); button(); quick(); sub() }
             power(Modifier.weight(1f))
         }
         LaunchedEffect(Unit) { runCatching { powerFocus.requestFocus() } }
@@ -181,6 +184,7 @@ fun BrizHome(
             card()
             power(Modifier.fillMaxWidth(0.82f))
             status()
+            button()
             quick()
             sub()
             Spacer(Modifier.navigationBarsPadding())
@@ -201,12 +205,15 @@ fun BrizHome(
     }
 }
 
-/** Значок сервера без страны: «Лучший» — молния, «Запасной» — спасательный круг, остальные — облачко Бриза. */
+/** Значок сервера без страны: «Лучший» — молния, «Запасной» — спасательный круг,
+ *  сервер со щитом в названии («Белые списки», VLESS + XHTTP через CDN) — щит, остальные — облачко Бриза. */
 private fun badgeFor(name: String?): Int {
     val s = name.orEmpty().lowercase()
     return when {
         "лучш" in s || "best" in s || "auto" in s -> R.drawable.briz_best
         "запас" in s || "резерв" in s || "backup" in s || "reserve" in s -> R.drawable.briz_backup
+        // щит в названии (сейчас «Белые списки», раньше «Если интернет ограничен») — VLESS + XHTTP через CDN
+        "\uD83D\uDEE1" in s || "ограничен" in s || "белые спис" in s || "limited" in s || "whitelist" in s -> R.drawable.briz_limited
         else -> R.drawable.briz_logo
     }
 }
@@ -223,8 +230,12 @@ private fun FlagBadge(flag: String?, name: String? = null, size: Int = 40, selec
         contentAlignment = Alignment.Center
     ) {
         if (flag != null) Text(flag, fontSize = (size * 0.5f).sp)
-        else Image(painterResource(badgeFor(name)), contentDescription = null,
-            modifier = Modifier.fillMaxWidth(0.72f))
+        else badgeFor(name).let { icon ->
+            // щит нарисован на тёмном квадрате — растягиваем на весь круг, углы срезает круг
+            Image(painterResource(icon), contentDescription = null,
+                contentScale = if (icon == R.drawable.briz_limited) ContentScale.Crop else ContentScale.Fit,
+                modifier = if (icon == R.drawable.briz_limited) Modifier.fillMaxSize() else Modifier.fillMaxWidth(0.72f))
+        }
     }
 }
 
@@ -339,6 +350,39 @@ private fun Status(state: PowerState, isRunning: Boolean, statusText: String, on
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onTest).padding(6.dp)
             )
         }
+    }
+}
+
+/** Большая кнопка «Подключить / Отключить» под облачком — чтобы было понятно, что нажимать (облачко тоже нажимается). */
+@Composable
+private fun PowerButton(state: PowerState, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    val on = state == PowerState.On
+    Button(
+        onClick = onClick,
+        shape = shape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = when (state) {
+                PowerState.Off -> BrizBlue
+                PowerState.Connecting -> BrizBlue.copy(alpha = 0.55f)
+                PowerState.On -> BrizTile
+            },
+            contentColor = BrizText
+        ),
+        border = if (on) BorderStroke(1.dp, BrizLine) else null,
+        modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().height(76.dp).tvFocus(shape)
+    ) {
+        Text(
+            stringResource(
+                when (state) {
+                    PowerState.Off -> R.string.briz_connect
+                    PowerState.Connecting -> R.string.briz_state_connecting
+                    PowerState.On -> R.string.briz_disconnect
+                }
+            ) + if (state == PowerState.Connecting) "…" else "",
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

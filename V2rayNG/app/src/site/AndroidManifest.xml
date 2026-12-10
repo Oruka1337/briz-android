@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Бриз: только APK для сайта (сборка без -PbrizPlay=true, см. build.gradle.kts) — самообновление:
+     разрешение ставить скачанный APK. Файл отдаётся установщику через FileProvider «${applicationId}.cache»
+     из основного манифеста. В версии для Google Play этого разрешения нет. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

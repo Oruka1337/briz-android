@@ -3,6 +3,16 @@
     <string name="app_name" translatable="false">Бриз</string>
     <string name="title_based_on">Основано на v2rayNG от 2dust (GPL-3.0)</string>
     <string name="briz_update_later">Позже</string>
+    <string name="briz_update_title">Обновление</string>
+    <string name="briz_update_available">Доступно обновление</string>
+    <string name="briz_update_now">Обновить</string>
+    <string name="briz_update_install">Установить</string>
+    <string name="briz_update_downloading">Загрузка…</string>
+    <string name="briz_update_installing">Установка…</string>
+    <string name="briz_update_cancel">Отмена</string>
+    <string name="briz_update_notes_default">Рекомендуем обновиться до последней версии: в ней исправления и улучшения.</string>
+    <string name="briz_update_allow">Разрешите Бризу устанавливать обновления и вернитесь в приложение</string>
+    <string name="briz_update_failed">Не удалось скачать обновление — откроем сайт Бриза</string>
     <string name="briz_tagline">Работает стабильно. Защищает надёжно.</string>
     <string name="briz_welcome_text">Вставь ссылку-подписку от бота Бриза или из личного кабинета на сайте, и здесь появятся серверы.</string>
     <string name="briz_welcome_paste">Вставить ссылку-подписку</string>
@@ -35,7 +45,7 @@
     <string name="briz_state_off">Не подключено</string>
     <string name="briz_state_connecting">Подключаем</string>
     <string name="briz_state_on">Подключено</string>
-    <string name="briz_hint_off">Нажми на облачко, чтобы включить защиту</string>
+    <string name="briz_hint_off">Нажми «Подключить» или на облачко</string>
     <string name="briz_hint_connecting">Пара секунд</string>
     <string name="briz_hint_on">Соединение защищено</string>
     <string name="briz_server_hint">Нажми, чтобы выбрать другой</string>

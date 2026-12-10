@@ -3,6 +3,16 @@
     <string name="app_name" translatable="false">Briz</string>
     <string name="title_based_on">Based on v2rayNG by 2dust (GPL-3.0)</string>
     <string name="briz_update_later">Later</string>
+    <string name="briz_update_title">Update</string>
+    <string name="briz_update_available">Update available</string>
+    <string name="briz_update_now">Update</string>
+    <string name="briz_update_install">Install</string>
+    <string name="briz_update_downloading">Downloading…</string>
+    <string name="briz_update_installing">Installing…</string>
+    <string name="briz_update_cancel">Cancel</string>
+    <string name="briz_update_notes_default">We recommend updating to the latest version: it brings fixes and improvements.</string>
+    <string name="briz_update_allow">Allow Briz to install updates, then return to the app</string>
+    <string name="briz_update_failed">Could not download the update — opening the Briz website</string>
     <string name="briz_tagline">Works steadily. Protects reliably.</string>
     <string name="briz_welcome_text">Paste the subscription link from the Briz bot or your account on the website, and servers will appear here.</string>
     <string name="briz_welcome_paste">Paste subscription link</string>
@@ -35,7 +45,7 @@
     <string name="briz_state_off">Not connected</string>
     <string name="briz_state_connecting">Connecting</string>
     <string name="briz_state_on">Connected</string>
-    <string name="briz_hint_off">Tap the cloud to turn protection on</string>
+    <string name="briz_hint_off">Tap “Connect” or the cloud</string>
     <string name="briz_hint_connecting">A couple of seconds</string>
     <string name="briz_hint_on">Connection is protected</string>
     <string name="briz_server_hint">Tap to choose another</string>
